@@ -3,76 +3,101 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hệ Quản Trị Sức Khỏe Gia Đình v7.0</title>
+    <title>Professional Health Portfolio v8.0</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
-        :root { --ba: #3498db; --khan: #e67e22; --green: #2ecc71; --red: #e74c3c; --dark-bg: #121212; }
-        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--dark-bg); color: #e0e0e0; margin: 0; padding: 20px; }
+        :root { --ba: #3498db; --khan: #e67e22; --green: #2ecc71; --red: #e74c3c; --dark-bg: #0f172a; --card-bg: #1e293b; }
+        body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: var(--dark-bg); color: #f8fafc; margin: 0; padding: 15px; line-height: 1.6; }
         .container { max-width: 1200px; margin: auto; }
-        .panel { background: #1e1e1e; padding: 20px; border-radius: 15px; border: 1px solid #333; margin-bottom: 20px; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 20px; }
-        .card { background: #252525; padding: 20px; border-radius: 12px; border-left: 5px solid #555; }
-        input, select, button { padding: 10px; border-radius: 6px; border: 1px solid #444; background: #333; color: white; margin: 5px; }
-        button { cursor: pointer; font-weight: bold; border: none; }
-        .btn-main { background: var(--red); }
-        .btn-save { background: #2980b9; }
-        .medical-box { background: #000; padding: 15px; border-radius: 8px; margin-top: 15px; border: 1px dashed #444; }
-        .source-tag { font-size: 0.7em; color: #888; text-transform: uppercase; display: block; margin-bottom: 5px; }
-        .advice-text { color: #ff9f43; font-style: italic; line-height: 1.5; font-size: 0.95em; }
-        .bmi-badge { padding: 4px 12px; border-radius: 20px; font-weight: bold; font-size: 0.85em; }
-        table { width: 100%; border-collapse: collapse; margin-top: 20px; background: #1e1e1e; font-size: 0.9em; }
-        th, td { padding: 10px; border: 1px solid #333; text-align: center; }
-        th { background: #000; color: #aaa; }
-        .chart-container { height: 400px; margin: 20px 0; background: #1e1e1e; padding: 15px; border-radius: 15px; }
-        .loss { color: var(--green); font-weight: bold; }
-        .gain { color: var(--red); font-weight: bold; }
+        
+        /* Header & Glassmorphism */
+        .glass-panel { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1); }
+        .header { text-align: center; border-bottom: 2px solid var(--red); padding-bottom: 15px; }
+        h1 { margin: 0; font-size: 1.8rem; letter-spacing: -1px; color: var(--red); }
+
+        /* Controls */
+        .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+        .input-group { display: flex; flex-wrap: wrap; gap: 8px; }
+        input, select, button { padding: 10px 14px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: white; font-size: 0.9rem; transition: 0.2s; }
+        button { cursor: pointer; border: none; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; }
+        .btn-add { background: var(--red); box-shadow: 0 4px 10px rgba(231, 76, 60, 0.3); }
+        .btn-add:hover { transform: translateY(-2px); filter: brightness(1.1); }
+        .btn-sec { background: #334155; }
+        .btn-backup { background: #166534; }
+
+        /* Cards */
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 15px; }
+        .card { background: var(--card-bg); padding: 20px; border-radius: 16px; border-top: 4px solid #555; position: relative; overflow: hidden; }
+        .bmi-circle { position: absolute; top: 15px; right: 15px; width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.8rem; background: #0f172a; border: 3px solid var(--green); }
+        
+        .insight-box { background: rgba(0,0,0,0.3); padding: 12px; border-radius: 10px; margin-top: 15px; }
+        .source-label { font-size: 0.65rem; color: #94a3b8; text-transform: uppercase; display: block; margin-bottom: 4px; }
+        .insight-text { color: #fdba74; font-size: 0.9rem; font-style: italic; }
+
+        /* Table Style */
+        .table-container { overflow-x: auto; margin-top: 20px; border-radius: 12px; border: 1px solid #334155; }
+        table { width: 100%; border-collapse: collapse; min-width: 600px; }
+        th { background: #0f172a; color: #94a3b8; font-weight: 500; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; padding: 12px; }
+        td { padding: 12px; border-bottom: 1px solid #1e293b; text-align: center; font-size: 0.9rem; }
+        tr:hover { background: rgba(255,255,255,0.02); }
+
+        .loss { color: var(--green); }
+        .gain { color: var(--red); }
+        .chart-box { height: 350px; margin: 20px 0; }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 1.4rem; }
+            .card { padding: 15px; }
+        }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <div class="panel" style="text-align: center; border-bottom: 4px solid var(--red);">
-        <h1 style="margin:0; color: var(--red);">🏥 HỆ THỐNG CỐ VẤN SỨC KHỎE GIA ĐÌNH</h1>
-        <p style="color:#888">Dữ liệu chuẩn Y tế: WHO, CDC & Harvard Health | Dữ liệu cập nhật đến 04/2026</p>
+    <div class="glass-panel header">
+        <h1>🏥 HỆ THỐNG PHÂN TÍCH SỨC KHỎE GIA ĐÌNH</h1>
+        <p style="font-size: 0.8rem; color: #94a3b8; margin: 5px 0 0 0;">Thiết kế bởi Chuyên viên y tế & Lập trình viên chuyên nghiệp</p>
     </div>
 
-    <div class="panel">
-        <h3>1. Quản lý hồ sơ (Nhập chiều cao để tính BMI chính xác)</h3>
-        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-            <input type="text" id="pName" placeholder="Tên">
-            <input type="number" id="pAge" placeholder="Tuổi" style="width: 60px">
-            <input type="number" id="pHeight" placeholder="Cao (cm)" style="width: 80px">
-            <input type="number" id="pGoal" placeholder="Đích (kg)" style="width: 80px">
-            <button class="btn-save" onclick="addProfile()">+ Lưu/Thêm Người Dùng</button>
-        </div>
-        <div id="badgeList" style="margin-top:10px"></div>
-    </div>
-
-    <div class="panel" style="background: #1a252f;">
-        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-            <strong>Nhập liệu tháng mới:</strong>
-            <input type="date" id="logDate" value="2026-05-01">
-            <select id="userSelect"></select>
-            <input type="number" id="logWeight" step="0.1" placeholder="Số kg">
-            <button class="btn-main" onclick="addWeight()">CẬP NHẬT CHỈ SỐ</button>
+    <div class="glass-panel">
+        <div class="controls">
+            <div class="input-group">
+                <input type="text" id="pName" placeholder="Tên" style="width:100px">
+                <input type="number" id="pHeight" placeholder="Cao(cm)" style="width:70px">
+                <input type="number" id="pGoal" placeholder="Đích(kg)" style="width:70px">
+                <button class="btn-sec" onclick="addProfile()">+ Hồ sơ</button>
+            </div>
+            <div class="input-group" style="border-left: 1px solid #334155; padding-left: 10px;">
+                <input type="date" id="logDate" value="2026-05-01">
+                <select id="userSelect"></select>
+                <input type="number" id="logWeight" step="0.1" placeholder="Số kg" style="width:80px">
+                <button class="btn-add" onclick="addWeight()">💾 LƯU DỮ LIỆU</button>
+            </div>
+            <button class="btn-backup" onclick="exportData()">📤 Xuất Excel/JSON</button>
         </div>
     </div>
 
     <div id="coachGrid" class="grid"></div>
 
-    <div class="chart-container"><canvas id="weightChart"></canvas></div>
+    <div class="glass-panel chart-box">
+        <canvas id="weightChart"></canvas>
+    </div>
 
-    <div class="panel" style="overflow-x: auto;">
+    <div class="table-container">
         <table id="dataTable">
             <thead id="tHead"></thead>
             <tbody id="tBody"></tbody>
         </table>
     </div>
+    
+    <p style="text-align: center; color: #475569; font-size: 0.7rem; margin-top: 20px;">
+        © 2026 Health Portfolio System. Data is stored locally for privacy.
+    </p>
 </div>
 
 <script>
-    // DỮ LIỆU ĐẦY ĐỦ TỪ FILE CỦA BẠN (09/2025 - 04/2026)
-    const FULL_DATA = [
+    // Dữ liệu mặc định từ file .txt của bạn
+    const INITIAL_LOGS = [
         { d: '2025-09-01', u: 'Ba', w: 95.0 }, { d: '2025-09-01', u: 'Khan', w: 102.2 },
         { d: '2025-10-01', u: 'Ba', w: 92.9 }, { d: '2025-10-01', u: 'Khan', w: 101.7 },
         { d: '2025-11-01', u: 'Ba', w: 91.0 }, { d: '2025-11-01', u: 'Khan', w: 102.7 },
@@ -83,80 +108,105 @@
         { d: '2026-04-01', u: 'Ba', w: 87.7 }, { d: '2026-04-01', u: 'Khan', w: 102.0 }
     ];
 
-    let users = JSON.parse(localStorage.getItem('v7_users')) || {
-        "Ba": { age: 50, height: 168, goal: 75, color: '#3498db' },
-        "Khan": { age: 28, height: 175, goal: 85, color: '#e67e22' }
+    let users = JSON.parse(localStorage.getItem('v8_users')) || {
+        "Ba": { height: 168, goal: 75, color: '#3498db' },
+        "Khan": { height: 175, goal: 85, color: '#e67e22' }
     };
-    let logs = JSON.parse(localStorage.getItem('v7_logs')) || FULL_DATA;
+    let logs = JSON.parse(localStorage.getItem('v8_logs')) || INITIAL_LOGS;
     let chart;
 
-    const MEDICAL_DB = {
-        OBESE: { source: "WHO", advice: ["BMI > 30: Béo phì độ 1. Nguy cơ ngưng thở khi ngủ và tiểu đường tuýp 2 rất cao. Cắt giảm 500 calo/ngày ngay.", "Hãy tập trung giảm mỡ nội tạng bằng cách đi bộ nhanh 30p mỗi ngày."] },
-        OVERWEIGHT: { source: "CDC", advice: ["Thừa cân. CDC khuyến nghị hoạt động cường độ trung bình 150p/tuần.", "Tăng cường rau xanh, giảm tinh bột tinh luyện để hạ mỡ máu."] },
-        GAIN: { source: "Harvard Health", advice: ["Tăng cân đột ngột gây áp lực cực lớn lên khớp gối và tim mạch. Kiểm soát lại khẩu phần ăn.", "Mỗi 1kg tăng thêm là 4kg áp lực lên đầu gối."] },
-        SUCCESS: { source: "Mayo Clinic", advice: ["Giảm cân ổn định. Hãy duy trì tốc độ này để tránh sỏi mật và mất cơ.", "Tuyệt vời, cơ thể đang thích nghi tốt với lộ trình."] }
+    const MEDICAL_LOGIC = {
+        getBMI: (w, h) => (w / ((h/100)**2)).toFixed(1),
+        getInsight: (bmi, diff) => {
+            if (bmi >= 30) return { src: "WHO", msg: "Béo phì độ 1+. Cần chú ý mỡ nội tạng gây áp lực tim mạch. Hãy giảm mặn ngay." };
+            if (bmi >= 25) return { src: "CDC", msg: "Ngưỡng thừa cân. CDC khuyên nên tăng vận động 150p/tuần để tránh tiểu đường." };
+            if (diff > 1) return { src: "Harvard", msg: "Cân nặng tăng quá nhanh (>1kg/tháng). Hãy kiểm tra lại lượng Cortisol và giấc ngủ." };
+            return { src: "Mayo Clinic", msg: "Tình trạng ổn định. Hãy duy trì bổ sung protein để bảo vệ khối cơ." };
+        }
     };
 
     function addProfile() {
         const n = document.getElementById('pName').value.trim();
-        const a = +document.getElementById('pAge').value;
         const h = +document.getElementById('pHeight').value;
         const g = +document.getElementById('pGoal').value;
-        if(!n || !h) return;
-        users[n] = { age: a, height: h, goal: g, color: users[n]?.color || `hsl(${Math.random()*360}, 70%, 50%)` };
-        save(); render();
+        if(n && h) {
+            users[n] = { height: h, goal: g, color: `hsl(${Math.random()*360}, 70%, 50%)` };
+            save(); render();
+        }
     }
 
     function addWeight() {
         const d = document.getElementById('logDate').value;
         const u = document.getElementById('userSelect').value;
         const w = parseFloat(document.getElementById('logWeight').value);
-        if(d && u && w) { logs.push({d, u, w}); save(); render(); }
+        if(d && u && w) {
+            const index = logs.findIndex(l => l.d === d && l.u === u);
+            if(index > -1) logs[index].w = w; // Cập nhật nếu trùng ngày
+            else logs.push({d, u, w});
+            save(); render();
+        }
     }
 
-    function deleteDay(date) { if(confirm('Xóa ngày này?')) { logs = logs.filter(l => l.d !== date); save(); render(); } }
-    function removeUser(n) { if(confirm(`Xóa ${n}?`)) { delete users[n]; logs = logs.filter(l => l.u !== n); save(); render(); } }
-    function save() { localStorage.setItem('v7_users', JSON.stringify(users)); localStorage.setItem('v7_logs', JSON.stringify(logs)); }
+    function exportData() {
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({users, logs}));
+        const downloadAnchorNode = document.createElement('a');
+        downloadAnchorNode.setAttribute("href", dataStr);
+        downloadAnchorNode.setAttribute("download", "suc_khoe_gia_dinh_backup.json");
+        document.body.appendChild(downloadAnchorNode);
+        downloadAnchorNode.click();
+        downloadAnchorNode.remove();
+    }
+
+    function save() {
+        localStorage.setItem('v8_users', JSON.stringify(users));
+        localStorage.setItem('v8_logs', JSON.stringify(logs));
+    }
 
     function render() {
         const select = document.getElementById('userSelect');
-        const badges = document.getElementById('badgeList');
         const coach = document.getElementById('coachGrid');
-        select.innerHTML = ''; badges.innerHTML = ''; coach.innerHTML = '';
+        select.innerHTML = ''; coach.innerHTML = '';
 
         Object.keys(users).forEach(u => {
             select.innerHTML += `<option value="${u}">${u}</option>`;
-            badges.innerHTML += `<span class="bmi-badge" style="background:${users[u].color}; margin-right:10px;">${u} <span onclick="removeUser('${u}')" style="cursor:pointer">×</span></span>`;
-            
             const uL = logs.filter(l => l.u === u).sort((a,b) => new Date(a.d) - new Date(b.d));
             if(uL.length > 0) {
                 const curW = uL[uL.length-1].w;
-                const bmi = (curW / ((users[u].height/100)**2)).toFixed(1);
+                const bmi = MEDICAL_LOGIC.getBMI(curW, users[u].height);
                 const diff = uL.length > 1 ? (curW - uL[uL.length-2].w).toFixed(1) : 0;
-                let db = (bmi >= 30) ? MEDICAL_DB.OBESE : (bmi >= 25) ? MEDICAL_DB.OVERWEIGHT : (diff > 0) ? MEDICAL_DB.GAIN : MEDICAL_DB.SUCCESS;
-                coach.innerHTML += `<div class="card" style="border-color:${users[u].color}"><h3>${u} (BMI: ${bmi})</h3><div class="medical-box"><span class="source-tag">${db.source}</span><span class="advice-text">"${db.advice[0]}"</span></div></div>`;
+                const ins = MEDICAL_LOGIC.getInsight(bmi, diff);
+                
+                coach.innerHTML += `
+                    <div class="card" style="border-color:${users[u].color}">
+                        <div class="bmi-circle" style="border-color:${bmi > 25 ? 'var(--red)' : 'var(--green)'}">${bmi}</div>
+                        <h3 style="margin:0; font-size:1.1rem">${u}</h3>
+                        <p style="color:#94a3b8; font-size:0.8rem; margin:5px 0">Hiện tại: ${curW}kg (Mục tiêu: ${users[u].goal}kg)</p>
+                        <div class="insight-box">
+                            <span class="source-label">Cố vấn ${ins.src}:</span>
+                            <span class="insight-text">"${ins.msg}"</span>
+                        </div>
+                    </div>`;
             }
         });
 
         const dates = [...new Set(logs.map(l => l.d))].sort().reverse();
         const uList = Object.keys(users);
-        document.getElementById('tHead').innerHTML = `<tr><th rowspan="2">Ngày</th>${uList.map(u=>`<th colspan="2" style="color:${users[u].color}">${u}</th>`).join('')}<th rowspan="2">Xóa</th></tr><tr>${uList.map(()=>`<th>Kg</th><th>+/-</th>`).join('')}</tr>`;
+        document.getElementById('tHead').innerHTML = `<tr><th>Ngày</th>${uList.map(u=>`<th style="color:${users[u].color}">${u} (Kg)</th><th>+/-</th>`).join('')}<th>Xóa</th></tr>`;
         
-        let html = '';
-        dates.forEach(d => {
-            html += `<tr><td><small>${d}</small></td>`;
+        document.getElementById('tBody').innerHTML = dates.map(d => {
+            let row = `<td><b>${d.split('-').reverse().slice(0,2).join('/')}</b></td>`;
             uList.forEach(u => {
                 const uL = logs.filter(l => l.u === u).sort((a,b) => new Date(a.d) - new Date(b.d));
                 const cur = uL.find(l => l.d === d);
                 if(cur) {
                     const idx = uL.findIndex(l => l.d === d);
                     const diff = idx > 0 ? (cur.w - uL[idx-1].w).toFixed(1) : '-';
-                    html += `<td>${cur.w}</td><td class="${diff<0?'loss':(diff>0?'gain':'')}">${diff}</td>`;
-                } else html += `<td>-</td><td>-</td>`;
+                    row += `<td>${cur.w}</td><td class="${diff<0?'loss':(diff>0?'gain':'')}">${diff}</td>`;
+                } else row += `<td>-</td><td>-</td>`;
             });
-            html += `<td><button onclick="deleteDay('${d}')">×</button></td></tr>`;
-        });
-        document.getElementById('tBody').innerHTML = html;
+            return `<tr>${row}<td><button onclick="if(confirm('Xóa?')) { logs=logs.filter(l=>l.d!=='${d}'); save(); render(); }" style="color:var(--red); background:none">×</button></td></tr>`;
+        }).join('');
+        
         updateChart();
     }
 
@@ -167,9 +217,17 @@
         chart = new Chart(ctx, {
             type: 'line',
             data: { labels, datasets: Object.keys(users).map(u => ({
-                label: u, data: labels.map(d => logs.find(l=>l.u===u && l.d===d)?.w), borderColor: users[u].color, tension: 0.3, spanGaps: true
+                label: u, data: labels.map(d => logs.find(l=>l.u===u && l.d===d)?.w),
+                borderColor: users[u].color, tension: 0.4, pointRadius: 5, pointHoverRadius: 8
             }))},
-            options: { responsive: true, maintainAspectRatio: false }
+            options: { 
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: '#94a3b8', font: { family: 'Inter' } } } },
+                scales: { 
+                    y: { grid: { color: '#1e293b' }, ticks: { color: '#64748b' } },
+                    x: { grid: { color: '#1e293b' }, ticks: { color: '#64748b' } }
+                }
+            }
         });
     }
     window.onload = render;
